@@ -1,39 +1,40 @@
+import { Link } from "react-router-dom";
 import Section from "../components/Section";
 import { useTranslation } from "../i18n/LanguageContext";
-import { useNavigate } from "react-router-dom";
+import { CATEGORIES, img, srcSet } from "../data/site";
 import "./Exercises.css";
+
+export function ExerciseCard({ category }) {
+  const { t } = useTranslation();
+  return (
+    <Link to={`/exercises/${category}/`} className="exercise-card reveal">
+      <img
+        src={img(category, 640)}
+        srcSet={srcSet(category, [640, 1200])}
+        sizes="(max-width: 600px) 100vw, 300px"
+        alt={t(`exercises.${category}`)}
+        loading="lazy"
+        decoding="async"
+        width="640"
+        height="427"
+      />
+      <div className="exercise-body">
+        <h3>{t(`exercises.${category}`)}</h3>
+        <p>{t(`exercises.short.${category}`)}</p>
+        <span className="exercise-more">{t("exercises.more")} →</span>
+      </div>
+    </Link>
+  );
+}
 
 export default function Exercises() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-
-  // Lista kategorii ćwiczeń
-  const exerciseImages = [
-    { src: `${import.meta.env.BASE_URL}images/ex1.jpg`, label: t("exercises.stretching"), key: "stretching" },
-    { src: `${import.meta.env.BASE_URL}images/ex2.jpg`, label: t("exercises.strength"), key: "strength" },
-    {src: `${import.meta.env.BASE_URL}images/ex3.jpg`, label: t("exercises.core"), key: "core" },
-    {src: `${import.meta.env.BASE_URL}images/ex4.jpg`, label: t("exercises.cardio"), key: "cardio" },
-  ];
-
-  // Funkcja przejścia do podstrony kategorii
-  const goToCategory = (key) => {
-    navigate(`/exercises/${key}`);
-  };
 
   return (
-    <Section id="exercises" title={t("exercises.title")} className="exercises-section">
-      <p>{t("exercises.text")}</p>
-
+    <Section id="exercises" title={t("exercises.title")} intro={t("exercises.text")} className="exercises-section">
       <div className="exercise-grid">
-        {exerciseImages.map((ex) => (
-          <div
-            className="exercise-card"
-            key={ex.key}
-            onClick={() => goToCategory(ex.key)}
-          >
-            <img src={ex.src} alt={ex.label} className="exercise-image" />
-            <p className="exercise-label">{ex.label}</p>
-          </div>
+        {CATEGORIES.map((c) => (
+          <ExerciseCard key={c} category={c} />
         ))}
       </div>
     </Section>

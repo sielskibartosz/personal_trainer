@@ -1,5 +1,6 @@
 import Section from "../components/Section";
 import { useTranslation } from "../i18n/LanguageContext";
+import { img, srcSet } from "../data/site";
 import "./About.css";
 
 export default function About() {
@@ -8,37 +9,37 @@ export default function About() {
   return (
     <Section id="about" title={t("about.title")} className="about-section">
       <div className="about-container">
-
-        {/* LEWA STRONA – TEKST */}
-        <div className="about-left">
-          <h3 className="about-hook">
-            {t("about.hook")}
-          </h3>
+        <div className="about-left reveal">
+          <p className="about-hook">{t("about.hook")}</p>
 
           <div className="about-text">
-            {t("about.text").split("\n\n").map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {t("about.text")
+              .split("\n\n")
+              .map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
           </div>
 
-          {/* LISTA WYRÓŻNIKÓW */}
           <ul className="about-list">
-            <li>{t("about.highlight_1")}</li>
-            <li>{t("about.highlight_2")}</li>
-            <li>{t("about.highlight_3")}</li>
-            <li>{t("about.highlight_4")}</li>
+            {[1, 2, 3, 4].map((n) => (
+              <li key={n}>{t(`about.highlight_${n}`)}</li>
+            ))}
           </ul>
         </div>
 
-        {/* PRAWA STRONA – ZDJĘCIE */}
-        <div className="about-right">
+        <div className="about-right reveal">
           <img
-             src={`${import.meta.env.BASE_URL}images/trainer.jpeg`}  // poprawnie odwołanie do folderu public
-            alt="Trener personalny"
+            src={img("trainer", 900)}
+            srcSet={srcSet("trainer", [480, 900])}
+            sizes="(max-width: 900px) 90vw, 450px"
+            width="1179"
+            height="2090"
+            alt={t("about.photoAlt")}
             className="about-photo"
+            loading="lazy"
+            decoding="async"
           />
         </div>
-
       </div>
     </Section>
   );

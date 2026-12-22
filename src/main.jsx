@@ -1,13 +1,24 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
-import { HashRouter } from "react-router-dom"
+import { StrictMode } from "react";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import "./index.css";
+import App from "./App.jsx";
 
-createRoot(document.getElementById('root')).render(
+// Przekierowanie starych adresów z # (np. /#/exercises/core) na nowe, czyste adresy
+if (window.location.hash.startsWith("#/")) {
+  const path = window.location.hash.slice(1).replace(/\/?$/, "/");
+  window.history.replaceState(null, "", path);
+}
+
+const app = (
   <StrictMode>
-    <HashRouter>
+    <BrowserRouter>
       <App />
-    </HashRouter>
+    </BrowserRouter>
   </StrictMode>
-)
+);
+
+const root = document.getElementById("root");
+// Na produkcji HTML jest wygenerowany przy buildzie – React tylko go "ożywia" (hydracja)
+if (root.firstElementChild) hydrateRoot(root, app);
+else createRoot(root).render(app);

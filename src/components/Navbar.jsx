@@ -1,110 +1,81 @@
-import React, { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "../i18n/LanguageContext";
-import { useNavigate, useLocation } from "react-router-dom";
 import "./Navbar.css";
+
+const SECTIONS = ["about", "exercises", "pricing", "faq", "contact"];
 
 export default function Navbar() {
   const { t, lang, setLang } = useTranslation();
-  const [langOpen, setLangOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false); // mobilne menu
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  // Funkcja scroll do sekcji z offsetem dla sticky navbaru
-  const handleScrollTo = (id) => {
-    const scroll = () => {
-      const section = document.getElementById(id);
-      if (section) {
-        const yOffset = -60; // wysokość navbaru
-        const y = section.getBoundingClientRect().top + window.pageYOffset + yOffset;
-        window.scrollTo({ top: y, behavior: "smooth" });
-      }
-    };
-
-    if (location.pathname !== "/") {
-      navigate("/", { replace: false });
-      setTimeout(() => scroll(), 100);
-    } else {
-      scroll();
-    }
-
-    setMenuOpen(false); // zamyka menu mobilne po kliknięciu
-  };
-
-  // Kliknięcie w logo – przewija na samą górę
-  const handleLogoClick = () => {
-    if (location.pathname !== "/") {
-      navigate("/", { replace: false });
-      setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 100);
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    setMenuOpen(false); // zamyka menu mobilne
-  };
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <nav className="navbar">
-      <div className="logo" onClick={handleLogoClick} style={{ cursor: "pointer" }}>
-        {t("navbar.title")}
-      </div>
+    <header className={`navbar ${scrolled ? "scrolled" : ""}`}>
+      <a className="skip-link" href="#main">
+        Przejdź do treści
+      </a>
+      <div className="navbar-inner">
+        <Link to="/" className="logo" onClick={() => setMenuOpen(false)} aria-label={`${t("navbar.title")} – ${t("navbar.subtitle")}`}>
+          <span className="logo-mark" aria-hidden="true">BS</span>
+          <span className="logo-text">
+            <strong>{t("navbar.title")}</strong>
+            <small>{t("navbar.subtitle")}</small>
+          </span>
+        </Link>
 
-      {/* Hamburger dla mobile */}
-      <div className="hamburger" onClick={() => setMenuOpen(!menuOpen)}>
-        ☰
-      </div>
+        <button
+          className={`hamburger ${menuOpen ? "open" : ""}`}
+          aria-label={t("navbar.menu")}
+          aria-expanded={menuOpen}
+          aria-controls="nav-links"
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
 
-      <ul className={`nav-links ${menuOpen ? "open" : ""}`}>
-        <li>
-          <button onClick={() => handleScrollTo("about")}>
-            {t("navbar.about")}
-          </button>
-        </li>
-        <li>
-          <button onClick={() => handleScrollTo("exercises")}>
-            {t("navbar.exercises")}
-          </button>
-        </li>
-        <li>
-          <button onClick={() => handleScrollTo("pricing")}>
-            {t("navbar.pricing")}
-          </button>
-        </li>
-        <li>
-          <button onClick={() => handleScrollTo("contact")}>
-            {t("navbar.contact")}
-          </button>
-        </li>
-
-        {/* Dropdown językowy */}
-        <li className="lang-dropdown">
-          <button onClick={() => setLangOpen(!langOpen)}>
-            {lang.toUpperCase()} ▼
-          </button>
-          {langOpen && (
-            <ul className="dropdown">
-              <li
-                onClick={() => {
-                  setLang("pl");
-                  setLangOpen(false);
-                  setMenuOpen(false);
-                }}
-              >
-                PL
+        {/* Kliknięcie w link lub język zamyka menu mobilne */}
+        <nav
+          id="nav-links"
+          className={`nav-links ${menuOpen ? "open" : ""}`}
+          aria-label="Menu"
+          onClick={(e) => e.target.closest("a, button") && setMenuOpen(false)}
+        >
+          <ul>
+            {SECTIONS.map((id) => (
+              <li key={id}>
+                <Link to={`/#${id}`}>{t(`navbar.${id}`)}</Link>
               </li>
-              <li
-                onClick={() => {
-                  setLang("en");
-                  setLangOpen(false);
-                  setMenuOpen(false);
-                }}
+            ))}
+          </ul>
+
+          <div className="lang-switch" role="group" aria-label={t("navbar.language")}>
+            {["pl", "en"].map((l) => (
+              <button
+                key={l}
+                className={lang === l ? "active" : ""}
+                aria-pressed={lang === l}
+                onClick={() => setLang(l)}
               >
-                EN
-              </li>
-            </ul>
-          )}
-        </li>
-      </ul>
-    </nav>
+                {l.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
+          <Link to="/#contact" className="btn btn-primary btn-sm nav-cta">
+            {t("navbar.cta")}
+          </Link>
+        </nav>
+      </div>
+    </header>
   );
 }
